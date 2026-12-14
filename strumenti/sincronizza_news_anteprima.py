@@ -53,21 +53,41 @@ def read_feed(path):
     return rows
 
 
+EMOJI = re.compile(
+    r"[\U0001F000-\U0001FAFF\U000E0020-\U000E007F\u200d\u20e3\ufe0e\ufe0f"
+    r"\u2600-\u27bf\u2300-\u23ff\u2b00-\u2bff\u25b6\u25c0\u2194-\u21aa\u24c2\u3030]"
+)
+SOCIAL = re.compile(
+    r"^(?:(?:salva|condividi|inoltra|metti mi piace a|commenta|scorri|sfoglia|leggi|guarda|consulta)"
+    r"\s+(?:(?:il|questo|le|tutte le|la)\s+)?(?:post|carosello|slide|storia|reel|pubblicazione)"
+    r"|(?:salva e condividi (?:il|questo) (?:post|carosello)|link in bio|metti mi piace|"
+    r"scrivici in (?:direct|dm)|lascia un commento|seguici su instagram))\b"
+    r"|^(?:condividi con (?:un collega|una collega)|salva per dopo|condividilo|salvalo|seguici)[.!]?$", re.I
+)
+
+
+def excerpt(text, limit):
+    if len(text) <= limit:
+        return text
+    head = text[:limit - 1]
+    return (head.rsplit(" ", 1)[0] or head).rstrip(".,;:") + "…"
+
+
 def format_caption(caption, date_label):
-    lines = [line.strip() for line in (caption or "").splitlines() if line.strip()]
-    lines = [line for line in lines if not line.startswith(("#", "http://", "https://"))]
+    """Conserva i paragrafi pubblicati. Solo titolo e sommario hanno limiti grafici."""
+    lines = []
+    for raw in (caption or "").lstrip("\ufeff").splitlines():
+        line = re.sub(r"(?<!\w)#[\w]+", "", raw)
+        line = line.replace("🔟", "10")
+        line = " ".join(EMOJI.sub("", line).split())
+        if not line or line.lower().startswith(("http://", "https://")) or SOCIAL.match(line):
+            continue
+        lines.append(line)
     if not lines:
-        return "Aggiornamento del " + date_label, ""
-    first = lines[0]
-    if len(first) > 125:
-        title = first[:124].rsplit(" ", 1)[0].rstrip(".,;:") + "…"
-        paragraphs = lines
-    else:
-        title, paragraphs = first, lines[1:]
-    summary = " ".join(paragraphs)
-    if len(summary) > 280:
-        summary = summary[:279].rsplit(" ", 1)[0].rstrip(".,;:") + "…"
-    return title, summary
+        return "Aggiornamento del " + date_label, "", []
+    title = excerpt(lines[0], 125)
+    body = lines[1:] if title == lines[0] else lines
+    return title, excerpt(body[0], 280) if body else "", body
 
 
 def save_image(source, stage):
@@ -133,12 +153,20 @@ def synchronize(query, account, output=OUT, download=download_image, lockfile=No
                 if current and str(current.get("media_id", media_id)) != str(media_id):
                     raise ProbeError("Meta associa due identificativi diversi allo stesso post.")
                 display = f"{local.day} {MONTHS[local.month - 1]} {local.year}"
-                title, summary = format_caption(item.get("caption"), display)
+                title, summary, paragraphs = format_caption(item.get("caption"), display)
                 instant = published.astimezone(timezone.utc).isoformat()
+                # Una risposta incompleta non deve cancellare un testo già valido.
+                # Il post privo di testo sarà riletto al prossimo passaggio.
+                usable = bool(summary) and not re.fullmatch(r"Font[ei]\s*:?", summary, re.I)
+                if current is None and not usable:
+                    continue
                 if current is not None:
                     current.update(media_id=str(media_id), timestamp=instant)
-                    if current.get("from_instagram"):
-                        current.update(title=title, summary=summary, date=date, display=display)
+                    if current.get("from_instagram") and usable:
+                        current.update(title=title, summary=summary, paragraphs=paragraphs,
+                                       date=date, display=display)
+                        for i, slide in enumerate(current["slides"], 1):
+                            slide["title"] = f"{title}, pagina {i}"
                     if all(ASSET.fullmatch(slide["src"]) and (output / slide["src"]).is_file()
                            for slide in current["slides"]):
                         continue
@@ -157,7 +185,7 @@ def synchronize(query, account, output=OUT, download=download_image, lockfile=No
                     by_code[code] = dict(key="ig-" + str(media_id), post=item["permalink"],
                                          media_id=str(media_id), from_instagram=True, timestamp=instant,
                                          category="News sul lavoro", date=date, display=display,
-                                         title=title, summary=summary, slides=slides)
+                                         title=title, summary=summary, paragraphs=paragraphs, slides=slides)
                     added += 1
             rows = sorted(by_code.values(), key=lambda r: (r["date"], r.get("timestamp", ""), r["key"]), reverse=True)
             if len({row["key"] for row in rows}) != len(rows):

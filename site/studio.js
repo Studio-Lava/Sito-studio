@@ -143,7 +143,7 @@ if (search) {
     for(const item of all){
       const href=item.querySelector('a.story-link');
       const body=href?document.getElementById(href.hash.slice(1)):null;
-      item.hidden=!normalize(item.textContent+' '+(body?.textContent||'')).includes(query);
+      item.hidden=!normalize(item.textContent+' '+(body?.textContent||item.dataset.search||'')).includes(query);
     }
     one('#esito').textContent=all.every(el=>el.hidden)?'Nessun articolo trovato. Prova con un altro argomento.':'';
   }

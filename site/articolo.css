@@ -1,0 +1,69 @@
+/* Approfondimenti collegati ai caroselli. Stessi caratteri e colori dell'archivio. */
+.notizia{overflow-wrap:anywhere}
+.notizia .apertura{background:var(--night);color:var(--ivory)}
+.foglio,.seguito{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);column-gap:9%;align-items:center}
+.foglio{padding-block:clamp(2.8rem,4.2vw,4.75rem)}
+.titolo .riga{display:flex;align-items:center;gap:1.15rem;font-size:.925rem;font-weight:580;color:var(--brass)}
+.riga a{text-decoration:none;border-bottom:1px solid var(--silk);padding-block:2px}
+.riga a:hover,.originale:hover{color:white}
+.apertura :focus-visible{outline-color:var(--brass)}
+.riga time{display:inline-flex;align-items:center;gap:1.15rem;color:var(--frost)}
+.riga time::before{content:"";width:2.35rem;height:1px;background:var(--silk)}
+.titolo h1{font-size:clamp(2.55rem,4.36vw,4.65rem);max-width:22ch;line-height:1.06;margin-block:clamp(1.7rem,2.4vw,2.7rem) 1.15rem}
+.titolo .lead{max-width:57ch;font-size:clamp(1.03rem,1.22vw,1.24rem);line-height:1.72;color:var(--frost)}
+.titolo .firma{margin-top:1.8rem;font-size:.92rem;color:var(--frost)}
+.firma a,.originale{color:inherit;text-decoration-color:var(--silk);text-underline-offset:.35em}
+.tavola{width:min(100%,305px);text-align:center;justify-self:center}
+.sfoglia{color:var(--ivory);width:100%;display:block}
+.sfoglia img{background:var(--ivory);width:100%;height:auto;box-shadow:5px 5px 0 #79918a,10px 10px 0 #456a63,0 12px 30px #051c194d;transition:transform .35s var(--ease)}
+.sfoglia span{display:flex;align-items:baseline;justify-content:space-between;font-size:.94rem;font-weight:720;margin:1.65rem 0 .45rem}
+.sfoglia small{color:var(--brass);font-size:.84rem;font-weight:560}
+.originale{font-size:.81rem;color:var(--frost);display:inline-flex;padding-block:.3rem}
+.seguito{align-items:start;padding-block:clamp(3rem,5vw,5.8rem)}
+.seguito .copy{font-size:clamp(1.02rem,1.19vw,1.13rem);line-height:1.84;max-width:69ch}
+.seguito .copy h2{font-size:clamp(1.9rem,2.48vw,2.63rem);line-height:1.13}
+.seguito .copy h2:not(:first-child){margin-top:1.38em}
+.seguito .copy h2+p{margin-top:.7em}
+.seguito .sources{border-bottom:0;padding-bottom:0;margin-bottom:0}
+.seguito .sources .label{margin-bottom:0}
+.seguito .sources p+p{margin-top:.7em}
+.pertinente{padding-block:1.65rem 0;border-top:1px solid var(--silk)}
+.pertinente .label{margin-bottom:.9rem}
+.servizio{display:block;width:fit-content;font:440 clamp(1.7rem,2.1vw,2.3rem)/1.14 var(--serif);text-decoration:none;letter-spacing:-.03em}
+.servizio:hover{text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:var(--silk)}
+.pertinente .textlink{margin-top:1.65rem}
+.rientro{padding-block:1.65rem 2.4rem;border-top:1px solid var(--line)}
+@media(prefers-reduced-motion:no-preference){
+ .titolo h1{animation:open-title .9s var(--ease) backwards}
+ .titolo .lead,.tavola{animation:enter .88s .12s var(--ease) backwards}
+ .sfoglia:hover img,.sfoglia:focus-visible img{transform:translateY(-4px)}
+}
+@media(max-width:970px){
+ .foglio,.seguito{column-gap:7%;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+ .sfoglia span{font-size:.85rem}
+}
+@media(max-width:740px){
+ .foglio,.seguito{grid-template-columns:minmax(0,1fr);gap:2.15rem}
+ .foglio{padding-block:2.3rem}
+ .titolo .riga,.riga time{gap:.7rem;font-size:.845rem;flex-wrap:wrap}
+ .riga time::before{width:1.65rem}
+ .titolo h1{font-size:clamp(2.17rem,8.35vw,3rem);margin-block:1.55rem 1rem}
+ .titolo .lead{font-size:1rem;margin-top:.85rem}
+ .titolo .firma{margin-top:1rem;font-size:.85rem}
+ .tavola{--mini:clamp(86px,26vw,134px);position:relative;width:100%;min-height:calc(var(--mini) * 1.25);padding-left:calc(var(--mini) + 1.6rem);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:.45rem;text-align:left;animation:none}
+ .sfoglia{display:block;text-align:left;padding-block:.3rem}
+ .sfoglia img{position:absolute;inset:0 auto 0 0;margin-block:auto;width:var(--mini)}
+ .sfoglia span{display:block;margin:0;font-size:.95rem;line-height:1.4}
+ .sfoglia small{display:block;margin-top:.45rem}
+ .originale{padding-block:.5rem;line-height:1.4}
+ .sfoglia:focus-visible img{outline:2px solid var(--brass);outline-offset:3px}
+ .seguito{padding-block:2.5rem}
+ .seguito .copy{font-size:1rem;line-height:1.75}
+ .seguito .copy h2{font-size:1.8rem}
+ .pertinente .textlink{margin-top:1rem}
+}
+@media print{
+ .apertura,.titolo .lead,.titolo .firma,.titolo .riga,.riga time{background:white!important;color:black!important}
+ .foglio,.seguito{display:block;padding-block:1rem}
+ .tavola,.pertinente,.rientro{display:none}
+}

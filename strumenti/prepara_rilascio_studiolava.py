@@ -10,7 +10,8 @@ import sqlite3
 import sys
 
 from lxml import etree, html
-from componi_sito_completo import DEST, SOURCE, PAGES, load, static_news
+from componi_sito_completo import DEST, SOURCE, PAGES, load
+from pagine_news import generate
 from sincronizza_news_anteprima import FEED_NAME, read_feed, synchronize
 from verifica_feed_instagram_studio import ProbeError, account_client
 
@@ -26,12 +27,12 @@ def refresh_pages(site):
     feed = read_feed(site / FEED_NAME)
     with TemporaryDirectory(prefix=".pagine-news-", dir=site) as temp:
         staging = Path(temp)
-        for name in ("index.html", "news.html"):
-            doc = load(site / name)
-            static_news(doc, name == "news.html", feed)
-            write_page(doc, staging / name)
-        for name in ("index.html", "news.html"):
-            (staging / name).replace(site / name)
+        generate(site, staging, feed, load, write_page)
+        pages = sorted((staging / "news").glob("*.html"))
+        if pages:
+            (site / "news").mkdir(exist_ok=True)
+        for page in [*pages, staging / "news.html", staging / "index.html", staging / "sitemap.xml"]:
+            page.replace(site / page.relative_to(staging))
 
 
 def prepare():
