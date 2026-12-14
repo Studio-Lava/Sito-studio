@@ -1,67 +1,7 @@
-function validArticle(article) {
-  const permalink = /^https:\/\/(?:www\.)?instagram\.com\/(?:studio_lava_cdl\/)?p\/[A-Za-z0-9_-]+\/?$/;
-  const imagePath = /^assets\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.(?:webp|png|jpe?g|avif)$/i;
-  return article && typeof article.key === 'string' && /^[A-Za-z0-9_-]+$/.test(article.key)
-    && ['title', 'summary', 'category', 'date', 'display', 'post'].every(field => typeof article[field] === 'string')
-    && article.title.trim() && /^\d{4}-\d{2}-\d{2}$/.test(article.date) && permalink.test(article.post)
-    && Array.isArray(article.slides) && article.slides.length >= 2
-    && article.slides.every(slide => slide && typeof slide.title === 'string'
-        && typeof slide.src === 'string' && imagePath.test(slide.src));
-}
-
-function fillNewsCard(template, article) {
-  const card = template.cloneNode(true);
-  card.querySelector('.meta span').textContent = article.category;
-  const time = card.querySelector('time');
-  time.dateTime = article.date;
-  time.textContent = article.display;
-  const headingLink = card.querySelector('h3 a');
-  if (headingLink) {
-    headingLink.href = 'news.html#' + article.key;
-    headingLink.textContent = article.title;
-  } else {
-    card.id = article.key;
-    card.querySelector('h2, h3').textContent = article.title;
-  }
-  const coverLink = card.querySelector('.cover-frame');
-  if (coverLink) {
-    const cover = article.slides[0];
-    coverLink.href = article.post;
-    coverLink.setAttribute('aria-label', 'Apri su Instagram il carosello ' + article.title);
-    const image = coverLink.querySelector('img');
-    image.src = cover.src;
-    image.alt = 'Copertina del carosello «' + cover.title + '»';
-    const summary = card.querySelector('p:not(.eyebrow)');
-    summary.textContent = article.summary;
-    summary.hidden = !article.summary;
-    card.querySelector('.link-action').href = article.post;
-    card.querySelector('[data-read]').dataset.read = article.key;
-  }
-  return card;
-}
-
-function renderNews(articles) {
-  const archive = document.querySelector('.archive');
-  const lead = document.querySelector(archive ? '.feature' : '.home-lead');
-  const list = document.querySelector(archive ? '.other-grid' : '.briefs');
-  const others = archive ? articles.slice(1) : articles.slice(1, 3);
-  const cards = others.map(article => fillNewsCard(list.firstElementChild, article));
-  lead.replaceWith(fillNewsCard(lead, articles[0]));
-  list.replaceChildren(...cards);
-  (archive ? list.closest('.previous') : list).hidden = !others.length;
-}
-
-const feed = globalThis.studioLavaNews;
-let posts = new Map(Object.entries(JSON.parse(document.getElementById('dati-caroselli').textContent)));
-if (Array.isArray(feed) && feed.length && feed.every(validArticle)) {
-  const byKey = new Map(feed.map(article => [article.key, article]));
-  if (byKey.size === feed.length) {
-    renderNews(feed);
-    posts = byKey;
-  }
-}
+const posts = new Map(Object.entries(JSON.parse(document.getElementById("dati-caroselli").textContent)));
 const dialog = document.getElementById('lettore');
 const heading = dialog.querySelector('h2');
+const published = dialog.querySelector('#lettore-data time');
 const picture = document.getElementById('slide-img');
 const statusText = document.getElementById('slide-status');
 const previous = dialog.querySelector('.prev');
@@ -89,6 +29,9 @@ for (const button of document.querySelectorAll('[data-read]')) {
     trigger = button;
     post = posts.get(button.dataset.read);
     heading.textContent = post.title;
+    published.dateTime = post.date;
+    const day = post.display.replace(/^1 /, '1° ');
+    published.textContent = (/^(8|11) /.test(day) ? 'l’' : 'il ') + day;
     instagram.href = post.post;
     showSlide(0);
     dialog.showModal();
