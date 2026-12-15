@@ -15,7 +15,7 @@
 .firma a,.originale{color:inherit;text-decoration-color:var(--silk);text-underline-offset:.35em}
 .tavola{width:min(100%,305px);text-align:center;justify-self:center}
 .sfoglia{color:var(--ivory);width:100%;display:block}
-.sfoglia img{background:var(--ivory);width:100%;height:auto;box-shadow:5px 5px 0 #79918a,10px 10px 0 #456a63,0 12px 30px #051c194d;transition:transform .35s var(--ease)}
+.sfoglia img{background:var(--paper);width:100%;height:auto;box-shadow:5px 5px 0 #79918a,10px 10px 0 #456a63,0 12px 30px #051c194d;transition:transform .35s var(--ease)}
 .sfoglia span{display:flex;align-items:baseline;justify-content:space-between;font-size:.94rem;font-weight:720;margin:1.65rem 0 .45rem}
 .sfoglia small{color:var(--brass);font-size:.84rem;font-weight:560}
 .originale{font-size:.81rem;color:var(--frost);display:inline-flex;padding-block:.3rem}
