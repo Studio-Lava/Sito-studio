@@ -335,7 +335,7 @@ textarea{resize:vertical}
 .film button span{display:block;width:8px;height:11px;border-inline:2px solid currentColor}
 .film button.stopped span{width:0;height:0;border-left:9px solid currentColor;border-top:6px solid transparent;border-bottom:6px solid transparent;border-right:none;margin-left:3px}
 #servizi.block{background:#d6e1d2;padding-top:calc(.81 * var(--pad));isolation:isolate}
-#servizi .heading{margin-bottom:1.1rem}
+#servizi .heading{justify-content:center;text-align:center;margin-bottom:clamp(1.7rem,2.25vw,2.6rem)}
 .principal{display:grid;align-items:center;grid-template-columns:37% 1fr;gap:9%;max-width:1220px}
 .principal>.portrait{align-self:stretch}
 .principal .frame{height:100%;min-height:475px}
@@ -399,11 +399,19 @@ textarea{resize:vertical}
 .vignette.costo,.vignette.accordi{background-position:50% center}
 .vignette.cambio{background-position:100% center}
 .vignette.contratto,.vignette.accordi{background-image:url(assets/altri-dettagli.webp)}
-.windows{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3.6%}
+.vignette.subentro{background-image:url(assets/cambio-consulente.webp);background-position:center;background-size:89% auto}
+.windows{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));column-gap:2.4%}
 .windows a{text-decoration:none;position:relative}
 .windows .vignette{width:90%;margin:0 auto 1.4rem;background-color:#fff;mix-blend-mode:normal;transition:transform .65s var(--ease)}
 .windows a:is(:hover,:focus-visible) .vignette{transform:translateY(-5px) scale(1.04)}
-.windows h3{font-size:clamp(1.54rem,2.1vw,2.25rem);width:fit-content;margin-inline:auto;line-height:1.15;text-align:center;position:relative}
+.windows h3{font-size:clamp(1.28rem,1.8vw,1.8rem);width:fit-content;margin-inline:auto;line-height:1.15;text-align:center;position:relative}
+@media(min-width:761px){
+ @supports(grid-template-rows:subgrid){
+  .windows a{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:0}
+  .windows h3{align-self:center}
+ }
+ .windows .vignette{margin-bottom:.9rem}
+}
 .windows a h3:after{content:'';position:absolute;inset:auto 0 -.28rem 0;height:1px;background:var(--bronze);transform:scaleX(0);transition:transform .45s var(--ease)}
 .windows a:is(:hover,:focus-visible) h3:after{transform:none}
 .windows p{font-size:clamp(.95rem,1.08vw,1.05rem);margin:.82rem auto 0;max-width:32ch;text-align:center;line-height:1.66;text-wrap:balance}
@@ -469,18 +477,21 @@ textarea{resize:vertical}
  .consultation>div:first-child{padding-block:3rem}
  .consultation p{font-size:1.02rem}
  .spread{column-gap:5%}
- .windows{gap:2.45%}
  .windows p{font-size:.91rem}
- .windows h3{font-size:1.47rem}
+}
+@media(max-width:1100px){
+ .windows{grid-template-columns:repeat(6,minmax(0,1fr));gap:2.3rem 3%}
+ .windows a{grid-column:span 2}
+ .windows .vignette{max-width:224px}
+ .windows h3{font-size:clamp(1.32rem,2.72vw,1.68rem)}
+}
+@media(min-width:761px) and (max-width:1100px){
+ .windows a:nth-child(4){grid-column:2 / span 2}
 }
 @media(max-width:970px){
  .consultation{grid-template-columns:57% 39%}
  .consultation h1 span{display:inline}
  .setting{width:116%}
- .windows{grid-template-columns:repeat(2,minmax(0,1fr));gap:2.3rem 7%}
- .windows .vignette{max-width:200px;margin-bottom:1rem}
- .windows h3{font-size:1.75rem}
- .windows p{font-size:.98rem}
  .spread{grid-template-columns:1.34fr 1fr}
  .choices a{font-size:.96rem}
  .story h2{font-size:2.28rem}
@@ -503,13 +514,11 @@ textarea{resize:vertical}
  .example .vignette{width:73%;max-width:238px;margin-bottom:1rem}
  .example summary{font-size:1.52rem}
 
- .windows{gap:1.9rem 3%}
+ .windows{grid-template-columns:repeat(4,minmax(0,1fr));gap:1.9rem 3%}
+ .windows a:last-child{grid-column:2 / span 2}
  .windows p{display:none}
  .windows h3{font-size:clamp(1.27rem,4.46vw,1.6rem)}
- .windows .vignette{margin-bottom:.82rem}
- #servizi .heading{gap:.65rem;margin-bottom:1.5rem}
- #servizi .heading .textlink{font-size:.91rem;min-height:42px}
- #servizi .heading{margin-bottom:1.2rem}
+ .windows .vignette{max-width:200px;margin-bottom:.82rem}
  .story .btn{font-size:.92rem;padding-inline:1.2rem}
 }
 @media(max-width:355px){
