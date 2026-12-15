@@ -401,7 +401,7 @@ textarea{resize:vertical}
 .vignette.contratto,.vignette.accordi{background-image:url(assets/altri-dettagli.webp)}
 .windows{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3.6%}
 .windows a{text-decoration:none;position:relative}
-.windows .vignette{width:90%;margin:0 auto 1.4rem;transition:transform .65s var(--ease)}
+.windows .vignette{width:90%;margin:0 auto 1.4rem;background-color:#fff;mix-blend-mode:normal;transition:transform .65s var(--ease)}
 .windows a:is(:hover,:focus-visible) .vignette{transform:translateY(-5px) scale(1.04)}
 .windows h3{font-size:clamp(1.54rem,2.1vw,2.25rem);width:fit-content;margin-inline:auto;line-height:1.15;text-align:center;position:relative}
 .windows a h3:after{content:'';position:absolute;inset:auto 0 -.28rem 0;height:1px;background:var(--bronze);transform:scaleX(0);transition:transform .45s var(--ease)}
